@@ -133,7 +133,8 @@ def populate_rec(rec, sv):
     rec.alleles = ("N", "<SV>")
     if sv.end.chrom != rec.chrom: rec.info['CHROM2'] = sv.end.chrom
     rec.info['SVTYPE'] = sv.type
-    rec.info['BKPS'] = sv.breakpoints2str()
+    bkps = [str(b) for b in sv.bkps]
+    rec.info['BKPS'] = f"SV:{len(bkps)}-" + "-".join(bkps)
 
 def write_csv_vcf(callset, vcf_path):
     header = create_base_header(callset.chrom_set, f'{__toolname__}_{__version__}')
