@@ -65,7 +65,7 @@ def extract_breakends(rec, svid, vcf_format, bkp_link_field, collect_ins=False, 
     return list(breakends)
 
 def parse_vcf(input_file, vcf_format, csv_link_name, type_name, sizemin, sizemax, merge_threshold, name=None,
-              passonly=False, enforce_ins=False, breakend_mode=False):
+              passonly=False, enforce_ins=False, breakend_mode=False, enforce_genotype_grouping=False):
     sv_groups = {}
     made2id = {}
     # --- parse and group all CSV records
@@ -88,7 +88,7 @@ def parse_vcf(input_file, vcf_format, csv_link_name, type_name, sizemin, sizemax
         bkps = extract_breakends(rec, svid, vcf_format, csv_link_name,
                                  collect_ins=enforce_ins, breakend_mode=breakend_mode)
         if svid in sv_groups:
-            if sv_groups[svid]['genotype'] != genotype: raise ValueError(f"Genotype conflict grouping record {rec}")
+            if enforce_genotype_grouping and sv_groups[svid]['genotype'] != genotype: raise ValueError(f"Genotype conflict grouping record {rec}")
             sv_groups[svid]['types'].add(sv_type)
             sv_groups[svid]['vcf_bp'].extend(bkps)
             sv_groups[svid]['records'].append(rec)

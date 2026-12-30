@@ -23,7 +23,8 @@ def parse_args():
                         help='Collapse breakends in a CSV within this distance into a single breakpoint')
     shared.add_argument('--passonly', action='store_true', help='Only keep records whose FILTER is PASS')
     shared.add_argument('--enforce_type', action='store_true', help='Require SV types to match')
-    shared.add_argument('--enforce_genotype', action='store_true', help='Require SV genotypes to match')
+    shared.add_argument('--enforce_genotype_matching', action='store_true', help='Require SV genotypes to match across callsets')
+    shared.add_argument('--enforce_genotype_grouping', action='store_true', help='Require record genotypes to group SVs')
     shared.add_argument('--enforce_ins', action='store_true', help='Allow INS breakpoints to only match other INS breakpoints')
     shared.add_argument('-f', '--formats', nargs='+', default=[], choices=[e.value for e in VCFFormat],
                         help='Format type for each VCF (expected order for bench: query, target)')
@@ -63,13 +64,13 @@ def benchmark(args):
     if args.breakend_mode and VCFFormat.SINGLE in (fq, ft):
         raise ValueError("--breakend_mode cannot be used with the 'single' VCF format.")
     query_svs = parse_vcf(args.query, fq, lq, tq, args.sizemin, args.sizemax, args.merge_thr, passonly=args.passonly,
-                          enforce_ins=args.enforce_ins, breakend_mode=args.breakend_mode)
+                          enforce_ins=args.enforce_ins, breakend_mode=args.breakend_mode, enforce_genotype_grouping=args.enforce_genotype_grouping)
     target_svs = parse_vcf(args.target, ft, lt, tt, args.sizemin, args.sizemax, args.merge_thr, passonly=args.passonly,
-                           enforce_ins=args.enforce_ins, breakend_mode=args.breakend_mode)
+                           enforce_ins=args.enforce_ins, breakend_mode=args.breakend_mode, enforce_genotype_grouping=args.enforce_genotype_grouping)
     logging.info(f"Loaded {len(query_svs)} query SVs")
     logging.info(f"Loaded {len(target_svs)} target/truthset SVs")
     engine = BenchmarkEngine(query_svs, target_svs, BreakpointAligner(args.match_thr, args.enforce_type,
-                                                                      args.enforce_genotype, args.enforce_ins,
+                                                                      args.enforce_genotype_matching, args.enforce_ins,
                                                                       args.breakend_mode))
     engine.find_matches()
     engine.write_stats(Path(args.output_dir) / "report.json")
@@ -105,7 +106,7 @@ def consensus(args):
                              name=names[i], passonly=args.passonly, enforce_ins=args.enforce_ins,
                              breakend_mode=args.breakend_mode))
     engine = MergeEngine(svs, BreakpointAligner(args.match_thr, args.enforce_type,
-                                                args.enforce_genotype, args.enforce_ins, args.breakend_mode))
+                                                args.enforce_genotype_matching, args.enforce_ins, args.breakend_mode))
     engine.find_sv_clusters()
     engine.write_stats(Path(args.output_dir) / "report.json")
     engine.write_vcf(Path(args.output_dir) / "merged.vcf")

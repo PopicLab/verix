@@ -175,11 +175,11 @@ class BreakpointAlignment:
 
 
 class BreakpointAligner:
-    def __init__(self, thresh=500, enforce_type=False, enforce_genotype=False, enforce_ins=False,
+    def __init__(self, thresh=500, enforce_type=False, enforce_genotype_matching=False, enforce_ins=False,
                  breakend_mode=False):
         self.thresh = thresh
         self.enforce_type = enforce_type
-        self.enforce_genotype = enforce_genotype
+        self.enforce_genotype_matching = enforce_genotype_matching
         self.enforce_ins = enforce_ins
         self.breakend_mode = breakend_mode
 
@@ -191,7 +191,7 @@ class BreakpointAligner:
                 if self.breakend_mode and b.orientation != target_b.orientation: continue
                 gt_sv = target_callset.id2sv[target_b.id]
                 if self.enforce_type and gt_sv.type != sv_query.type: continue
-                if self.enforce_genotype and gt_sv.genotype != sv_query.genotype: continue
+                if self.enforce_genotype_matching and gt_sv.genotype != sv_query.genotype: continue
                 candidates[target_b.id].append((b, target_b))
         return candidates
 
